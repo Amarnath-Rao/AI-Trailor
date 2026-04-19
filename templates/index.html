@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>SPT AI Trial Room</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg:           #FAF7F2;
+      --surface:      #FFFFFF;
+      --surface-alt:  #F5F0E8;
+      --border:       #E6DDD0;
+      --text-primary: #1A1510;
+      --text-muted:   #7A6E62;
+      --accent:       #B5651D;
+      --accent-light: #F2E8DC;
+      --accent-dark:  #8B4513;
+      --success:      #3D7A5A;
+      --error:        #B03A2E;
+      --shadow-sm:    0 1px 3px rgba(26,21,16,.07), 0 1px 2px rgba(26,21,16,.05);
+      --shadow-md:    0 4px 16px rgba(26,21,16,.09), 0 2px 6px rgba(26,21,16,.06);
+      --shadow-lg:    0 12px 40px rgba(26,21,16,.13);
+      --radius-sm:    8px;
+      --radius-md:    14px;
+      --radius-lg:    20px;
+      --font-display: 'Cormorant Garamond', Georgia, serif;
+      --font-body:    'DM Sans', system-ui, sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: var(--font-body);
+      background: var(--bg);
+      color: var(--text-primary);
+      min-height: 100dvh;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    img { display: block; max-width: 100%; }
+    button { cursor: pointer; font-family: var(--font-body); border: none; outline: none; }
+    input[type="file"] { display: none; }
+
+    .page {
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 0 0 110px;
+    }
+
+    /* ── Header ───────────────────────────────── */
+    .header {
+      background: linear-gradient(160deg, #3B1F0C 0%, #6B3A1F 55%, #9B5A2A 100%);
+      padding: 36px 24px 32px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .header::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.03'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+    }
+    .header-icon { font-size: 44px; margin-bottom: 10px; filter: drop-shadow(0 2px 8px rgba(0,0,0,.3)); }
+    .header h1 { font-family: var(--font-display); font-size: 32px; font-weight: 600; color: #FDF0E0; letter-spacing: .5px; }
+    .header h1 span { color: #F4C27F; }
+    .header p { margin-top: 8px; font-size: 13px; color: rgba(253,240,224,.65); font-weight: 300; }
+
+    /* ── Section card ─────────────────────────── */
+    .section {
+      background: var(--surface);
+      margin: 16px 16px 0;
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      animation: fadeUp .4s ease both;
+    }
+    .section:nth-child(2) { animation-delay: .05s; }
+    .section:nth-child(3) { animation-delay: .10s; }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .section-header {
+      padding: 18px 20px 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; gap: 10px;
+    }
+    .section-badge {
+      width: 26px; height: 26px; border-radius: 50%;
+      background: var(--accent-light); color: var(--accent);
+      font-size: 12px; font-weight: 600;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .section-title    { font-family: var(--font-display); font-size: 18px; font-weight: 600; }
+    .section-subtitle { font-size: 11.5px; color: var(--text-muted); margin-top: 1px; }
+    .section-body     { padding: 18px 20px; }
+
+    /* ── Upload pair ──────────────────────────── */
+    .upload-pair {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .upload-card {
+      border: 2px dashed var(--border);
+      border-radius: var(--radius-md);
+      background: var(--surface-alt);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: border-color .2s;
+    }
+    .upload-card.has-image { border-style: solid; border-color: var(--accent); }
+
+    .upload-card-top {
+      padding: 10px 12px 0;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .upload-card-label {
+      font-size: 11.5px; font-weight: 600;
+      color: var(--text-primary);
+      display: flex; align-items: center; gap: 5px;
+    }
+    .req-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); display: inline-block; flex-shrink: 0; }
+    .opt-tag { font-size: 9px; font-weight: 500; color: var(--success); background: #EBF5EE; padding: 1px 5px; border-radius: 10px; text-transform: uppercase; }
+
+    .clear-btn { background: none; color: var(--text-muted); font-size: 15px; line-height: 1; padding: 2px; display: none; }
+    .upload-card.has-image .clear-btn { display: block; }
+
+    .upload-preview { display: none; width: 100%; aspect-ratio: 3/4; object-fit: cover; margin-top: 8px; }
+    .upload-card.has-image .upload-preview { display: block; }
+
+    .upload-placeholder {
+      flex: 1; display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      padding: 14px 10px; text-align: center;
+    }
+    .upload-card.has-image .upload-placeholder { display: none; }
+    .upload-icon  { font-size: 28px; margin-bottom: 6px; }
+    .upload-hint  { font-size: 10px; color: var(--text-muted); line-height: 1.5; margin-bottom: 12px; }
+
+    .upload-btns-row {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 6px; width: 100%;
+    }
+    .upload-btn {
+      background: var(--surface); border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm); padding: 8px 4px;
+      font-size: 11px; font-weight: 500; color: var(--text-primary);
+      display: flex; align-items: center; justify-content: center; gap: 4px;
+      transition: all .15s;
+    }
+    .upload-btn:hover { background: var(--accent-light); border-color: var(--accent); color: var(--accent-dark); }
+
+    .upload-replace-row { display: none; grid-template-columns: 1fr 1fr; gap: 6px; padding: 8px 10px 10px; }
+    .upload-card.has-image .upload-replace-row { display: grid; }
+    .replace-btn {
+      background: rgba(255,255,255,.75); border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm); padding: 7px 4px;
+      font-size: 10.5px; font-weight: 500; color: var(--text-muted);
+      display: flex; align-items: center; justify-content: center; gap: 4px;
+      transition: all .15s;
+    }
+    .replace-btn:hover { background: var(--accent-light); border-color: var(--accent); color: var(--accent-dark); }
+
+    /* ── Gender toggle ────────────────────────── */
+    .gender-toggle {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+      margin-bottom: 18px;
+    }
+    .gender-btn {
+      background: var(--surface-alt); border: 2px solid var(--border);
+      border-radius: var(--radius-md); padding: 12px 10px;
+      text-align: center; transition: all .2s; color: var(--text-muted);
+    }
+    .gender-btn .g-icon  { font-size: 24px; margin-bottom: 4px; }
+    .gender-btn .g-label { font-size: 13px; font-weight: 500; display: block; }
+    .gender-btn.active   { background: var(--accent-light); border-color: var(--accent); color: var(--accent-dark); }
+    .gender-btn:hover:not(.active) { border-color: #C8AA8A; background: #FBF6EF; }
+
+    /* ── Garment type label row ───────────────── */
+    .garment-label-row {
+      display: flex; align-items: center; gap: 8px; margin-bottom: 12px; flex-wrap: wrap;
+    }
+    .garment-label-row .gl-text { font-size: 12.5px; color: var(--text-muted); font-weight: 500; }
+    .optional-tag {
+      display: inline-flex; align-items: center;
+      background: #EBF5EE; color: var(--success);
+      font-size: 10px; font-weight: 600; letter-spacing: .4px;
+      padding: 2px 8px; border-radius: 20px; text-transform: uppercase;
+    }
+    .garment-label-row .gl-hint { font-size: 10.5px; color: var(--text-muted); }
+
+    /* ── Garment grid ─────────────────────────── */
+    .garment-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
+      animation: gridIn .25s ease;
+    }
+    @keyframes gridIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+    .garment-card {
+      background: var(--surface-alt); border: 2px solid var(--border);
+      border-radius: var(--radius-md); padding: 13px 6px 11px;
+      text-align: center; transition: all .2s; cursor: pointer;
+    }
+    .garment-card .g-emoji { font-size: 24px; margin-bottom: 5px; }
+    .garment-card .g-name  { font-size: 11.5px; font-weight: 600; color: var(--text-primary); display: block; }
+    .garment-card .g-desc  { font-size: 9.5px; color: var(--text-muted); margin-top: 2px; display: block; }
+    .garment-card.active   { background: var(--accent-light); border-color: var(--accent); }
+    .garment-card.active .g-name { color: var(--accent-dark); }
+    .garment-card:hover:not(.active) {
+      border-color: #C8AA8A; background: #FBF6EF;
+      transform: translateY(-2px); box-shadow: var(--shadow-sm);
+    }
+
+    /* ── Generate button ──────────────────────── */
+    .generate-wrap { padding: 20px 16px 0; }
+    .generate-btn {
+      width: 100%;
+      background: linear-gradient(135deg, var(--accent) 0%, var(--accent-dark) 100%);
+      color: #FDF0E0;
+      font-family: var(--font-display); font-size: 20px; font-weight: 600; letter-spacing: .5px;
+      padding: 18px 24px; border-radius: var(--radius-lg);
+      box-shadow: 0 4px 20px rgba(181,101,29,.35);
+      transition: all .2s;
+      display: flex; align-items: center; justify-content: center; gap: 10px;
+    }
+    .generate-btn:hover  { transform: translateY(-2px); box-shadow: 0 8px 28px rgba(181,101,29,.45); }
+    .generate-btn:active { transform: translateY(0); }
+    .generate-btn:disabled { background: #C4B9AD; box-shadow: none; transform: none; cursor: not-allowed; opacity: .7; }
+    .gen-note { text-align: center; font-size: 11px; color: var(--text-muted); margin-top: 10px; }
+
+    /* ── Password modal ───────────────────────── */
+    .modal-backdrop {
+      display: none; position: fixed; inset: 0;
+      background: rgba(26,21,16,.55); backdrop-filter: blur(6px);
+      z-index: 100; align-items: flex-end; justify-content: center;
+      padding: 0 0 env(safe-area-inset-bottom);
+    }
+    .modal-backdrop.open { display: flex; animation: backdropIn .2s ease; }
+    @keyframes backdropIn { from { opacity: 0; } to { opacity: 1; } }
+
+    .modal {
+      background: var(--surface); border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+      padding: 10px 24px 36px; width: 100%; max-width: 480px;
+      box-shadow: var(--shadow-lg); animation: sheetUp .3s cubic-bezier(.34,1.56,.64,1);
+    }
+    @keyframes sheetUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+
+    .modal-handle { width: 40px; height: 4px; background: var(--border); border-radius: 2px; margin: 0 auto 20px; }
+    .modal-icon   { font-size: 36px; text-align: center; margin-bottom: 8px; }
+    .modal-title  { font-family: var(--font-display); font-size: 22px; font-weight: 600; text-align: center; margin-bottom: 6px; }
+    .modal-desc   { font-size: 13px; color: var(--text-muted); text-align: center; margin-bottom: 20px; line-height: 1.6; }
+
+    .pw-input-wrap { position: relative; margin-bottom: 14px; }
+    .pw-input {
+      width: 100%; background: var(--surface-alt); border: 2px solid var(--border);
+      border-radius: var(--radius-md); padding: 14px 48px 14px 18px;
+      font-family: var(--font-body); font-size: 16px; color: var(--text-primary);
+      outline: none; transition: border-color .2s; letter-spacing: 3px;
+    }
+    .pw-input::placeholder { letter-spacing: 0; color: #B0A89E; }
+    .pw-input:focus { border-color: var(--accent); }
+    .pw-toggle { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); background: none; color: var(--text-muted); font-size: 18px; }
+
+    .pw-error { font-size: 12px; color: var(--error); text-align: center; margin-bottom: 12px; display: none; }
+    .pw-error.show { display: block; }
+
+    .modal-confirm-btn {
+      width: 100%;
+      background: linear-gradient(135deg, var(--accent) 0%, var(--accent-dark) 100%);
+      color: #FDF0E0; font-family: var(--font-display); font-size: 18px; font-weight: 600;
+      padding: 16px; border-radius: var(--radius-md); transition: opacity .2s;
+    }
+    .modal-confirm-btn:hover { opacity: .9; }
+    .modal-cancel-btn { width: 100%; background: none; color: var(--text-muted); font-size: 13px; padding: 12px; margin-top: 6px; }
+
+    /* ── Loading ──────────────────────────────── */
+    .loading-overlay {
+      display: none; position: fixed; inset: 0;
+      background: rgba(26,21,16,.6); backdrop-filter: blur(8px);
+      z-index: 200; flex-direction: column; align-items: center; justify-content: center; gap: 20px;
+    }
+    .loading-overlay.active { display: flex; }
+    .spinner {
+      width: 52px; height: 52px;
+      border: 3px solid rgba(253,240,224,.2); border-top-color: #F4C27F;
+      border-radius: 50%; animation: spin .8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .loading-text { color: #FDF0E0; font-family: var(--font-display); font-size: 20px; font-weight: 500; text-align: center; }
+    .loading-sub  { color: rgba(253,240,224,.55); font-size: 12px; text-align: center; }
+
+    /* ── Result ───────────────────────────────── */
+    #result-section { display: none; }
+    #result-section.visible { display: block; }
+    .result-card {
+      background: var(--surface); margin: 16px 16px 0;
+      border-radius: var(--radius-lg); overflow: hidden;
+      border: 1px solid var(--border); box-shadow: var(--shadow-md);
+      animation: fadeUp .4s ease both;
+    }
+    .result-header {
+      padding: 16px 20px;
+      background: linear-gradient(90deg, #3B1F0C 0%, #6B3A1F 100%);
+      display: flex; align-items: center; gap: 10px;
+    }
+    .result-title { font-family: var(--font-display); font-size: 18px; font-weight: 600; color: #FDF0E0; }
+    #result-img   { width: 100%; display: block; }
+    .result-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 16px 20px; }
+    .result-btn {
+      padding: 13px; border-radius: var(--radius-md);
+      font-size: 13px; font-weight: 600;
+      display: flex; align-items: center; justify-content: center; gap: 7px;
+      transition: all .2s;
+    }
+    .result-btn-download { background: linear-gradient(135deg, var(--accent) 0%, var(--accent-dark) 100%); color: #FDF0E0; }
+    .result-btn-again    { background: var(--surface-alt); border: 1.5px solid var(--border); color: var(--text-primary); }
+    .result-btn:hover    { opacity: .88; transform: translateY(-1px); }
+
+    /* ── Toast ────────────────────────────────── */
+    .toast {
+      position: fixed; bottom: 24px; left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: #2C1A0E; color: #FDF0E0;
+      font-size: 13px; padding: 13px 22px; border-radius: 30px;
+      box-shadow: var(--shadow-lg); z-index: 300;
+      transition: transform .3s cubic-bezier(.34,1.56,.64,1);
+      white-space: nowrap; max-width: 90vw; overflow: hidden; text-overflow: ellipsis;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+
+    .footer { text-align: center; padding: 28px 24px 16px; font-size: 11px; color: var(--text-muted); }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <div class="header-icon">👗</div>
+    <h1>SPT AI <span>Trial Room</span></h1>
+    <p>See yourself in any outfit instantly</p>
+  </div>
+
+  <div class="page">
+
+    <!-- ═══════════════════════════════════
+         STEP 1 · Upload Photos (side-by-side)
+    ═══════════════════════════════════ -->
+    <div class="section">
+      <div class="section-header">
+        <div class="section-badge">1</div>
+        <div>
+          <div class="section-title">Upload Photos</div>
+          <div class="section-subtitle">Garment required &nbsp;·&nbsp; Your photo optional</div>
+        </div>
+      </div>
+      <div class="section-body">
+        <div class="upload-pair">
+
+          <!-- You / Person -->
+          <div class="upload-card" id="person-card">
+            <div class="upload-card-top">
+              <span class="upload-card-label">
+                🧍 You <span class="opt-tag">optional</span>
+              </span>
+              <button class="clear-btn" onclick="clearImage('person')">✕</button>
+            </div>
+            <img class="upload-preview" id="person-preview" src="" alt="Your photo" />
+            <div class="upload-placeholder">
+              <div class="upload-icon">📷</div>
+              <div class="upload-hint">Full-body photo for realistic try-on</div>
+              <div class="upload-btns-row">
+                <button class="upload-btn" onclick="triggerUpload('person-gallery')">📁 Gallery</button>
+                <button class="upload-btn" onclick="triggerUpload('person-camera')">📸 Camera</button>
+              </div>
+            </div>
+            <div class="upload-replace-row">
+              <button class="replace-btn" onclick="triggerUpload('person-gallery')">📁 Change</button>
+              <button class="replace-btn" onclick="triggerUpload('person-camera')">📸 Retake</button>
+            </div>
+            <input type="file" id="person-gallery" accept="image/*" onchange="handleFile(event,'person')" />
+            <input type="file" id="person-camera"  accept="image/*" capture="user" onchange="handleFile(event,'person')" />
+          </div>
+
+          <!-- Garment -->
+          <div class="upload-card" id="garment-card">
+            <div class="upload-card-top">
+              <span class="upload-card-label">
+                👔 Garment <span class="req-dot"></span>
+              </span>
+              <button class="clear-btn" onclick="clearImage('garment')">✕</button>
+            </div>
+            <img class="upload-preview" id="garment-preview" src="" alt="Garment" />
+            <div class="upload-placeholder">
+              <div class="upload-icon">🧥</div>
+              <div class="upload-hint">Clear photo on white or plain background</div>
+              <div class="upload-btns-row">
+                <button class="upload-btn" onclick="triggerUpload('garment-gallery')">📁 Gallery</button>
+                <button class="upload-btn" onclick="triggerUpload('garment-camera')">📸 Camera</button>
+              </div>
+            </div>
+            <div class="upload-replace-row">
+              <button class="replace-btn" onclick="triggerUpload('garment-gallery')">📁 Change</button>
+              <button class="replace-btn" onclick="triggerUpload('garment-camera')">📸 Retake</button>
+            </div>
+            <input type="file" id="garment-gallery" accept="image/*" onchange="handleFile(event,'garment')" />
+            <input type="file" id="garment-camera"  accept="image/*" capture="environment" onchange="handleFile(event,'garment')" />
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════
+         STEP 2 · Gender + Garment Type
+         (one section, fully dynamic)
+    ═══════════════════════════════════ -->
+    <div class="section">
+      <div class="section-header">
+        <div class="section-badge">2</div>
+        <div>
+          <div class="section-title">Select Garment Type</div>
+          <div class="section-subtitle">Pick gender first, garment type is optional</div>
+        </div>
+      </div>
+      <div class="section-body">
+
+        <!-- Gender row -->
+        <div class="gender-toggle">
+          <button class="gender-btn active" data-gender="male" onclick="setGender('male')">
+            <div class="g-icon">👨</div>
+            <span class="g-label">Male</span>
+          </button>
+          <button class="gender-btn" data-gender="female" onclick="setGender('female')">
+            <div class="g-icon">👩</div>
+            <span class="g-label">Female</span>
+          </button>
+        </div>
+
+        <!-- Optional hint -->
+        <div class="garment-label-row">
+          <span class="gl-text">Garment type</span>
+          <span class="optional-tag">Optional</span>
+          <span class="gl-hint">tap to select / deselect</span>
+        </div>
+
+        <!-- Male garment grid -->
+        <div id="garments-male" class="garment-grid">
+          <div class="garment-card" data-type="shirt" onclick="selectGarment(this)">
+            <div class="g-emoji">👔</div>
+            <span class="g-name">Shirt</span>
+            <span class="g-desc">Formal / Casual</span>
+          </div>
+          <div class="garment-card" data-type="t-shirt" onclick="selectGarment(this)">
+            <div class="g-emoji">👕</div>
+            <span class="g-name">T-Shirt</span>
+            <span class="g-desc">Casual / Graphic</span>
+          </div>
+          <div class="garment-card" data-type="trousers" onclick="selectGarment(this)">
+            <div class="g-emoji">👖</div>
+            <span class="g-name">Trousers</span>
+            <span class="g-desc">Pants / Bottoms</span>
+          </div>
+          <div class="garment-card" data-type="kurta" onclick="selectGarment(this)">
+            <div class="g-emoji">🩱</div>
+            <span class="g-name">Kurta</span>
+            <span class="g-desc">Ethnic / Casual</span>
+          </div>
+          <div class="garment-card" data-type="nehru jacket" onclick="selectGarment(this)">
+            <div class="g-emoji">🧥</div>
+            <span class="g-name">Nehru Jacket</span>
+            <span class="g-desc">Sleeveless coat</span>
+          </div>
+          <div class="garment-card" data-type="sherwani" onclick="selectGarment(this)">
+            <div class="g-emoji">🎽</div>
+            <span class="g-name">Sherwani</span>
+            <span class="g-desc">Traditional formal</span>
+          </div>
+          <div class="garment-card" data-type="jacket" onclick="selectGarment(this)">
+            <div class="g-emoji">🥼</div>
+            <span class="g-name">Jacket</span>
+            <span class="g-desc">Blazer / Coat</span>
+          </div>
+          <div class="garment-card" data-type="suit" onclick="selectGarment(this)">
+            <div class="g-emoji">🤵</div>
+            <span class="g-name">Suit</span>
+            <span class="g-desc">Formal full set</span>
+          </div>
+          <div class="garment-card" data-type="dhoti" onclick="selectGarment(this)">
+            <div class="g-emoji">🪭</div>
+            <span class="g-name">Dhoti</span>
+            <span class="g-desc">Traditional drape</span>
+          </div>
+        </div>
+
+        <!-- Female garment grid (hidden by default) -->
+        <div id="garments-female" class="garment-grid" style="display:none">
+          <div class="garment-card" data-type="salwar suit" onclick="selectGarment(this)">
+            <div class="g-emoji">👗</div>
+            <span class="g-name">Salwar Suit</span>
+            <span class="g-desc">Suit / Churidar</span>
+          </div>
+          <div class="garment-card" data-type="saree" onclick="selectGarment(this)">
+            <div class="g-emoji">🥻</div>
+            <span class="g-name">Saree</span>
+            <span class="g-desc">Traditional drape</span>
+          </div>
+          <div class="garment-card" data-type="lehenga" onclick="selectGarment(this)">
+            <div class="g-emoji">💃</div>
+            <span class="g-name">Lehenga</span>
+            <span class="g-desc">Skirt &amp; Choli</span>
+          </div>
+          <div class="garment-card" data-type="kurti" onclick="selectGarment(this)">
+            <div class="g-emoji">👘</div>
+            <span class="g-name">Kurti</span>
+            <span class="g-desc">Ethnic / Casual</span>
+          </div>
+          <div class="garment-card" data-type="anarkali" onclick="selectGarment(this)">
+            <div class="g-emoji">🩱</div>
+            <span class="g-name">Anarkali</span>
+            <span class="g-desc">Flared ethnic suit</span>
+          </div>
+          <div class="garment-card" data-type="dress" onclick="selectGarment(this)">
+            <div class="g-emoji">👗</div>
+            <span class="g-name">Dress</span>
+            <span class="g-desc">Western / Casual</span>
+          </div>
+          <div class="garment-card" data-type="top" onclick="selectGarment(this)">
+            <div class="g-emoji">👚</div>
+            <span class="g-name">Top / Blouse</span>
+            <span class="g-desc">Upper garment</span>
+          </div>
+          <div class="garment-card" data-type="palazzo" onclick="selectGarment(this)">
+            <div class="g-emoji">👖</div>
+            <span class="g-name">Palazzo</span>
+            <span class="g-desc">Wide-leg pants</span>
+          </div>
+          <div class="garment-card" data-type="skirt" onclick="selectGarment(this)">
+            <div class="g-emoji">🩴</div>
+            <span class="g-name">Skirt</span>
+            <span class="g-desc">Western / Ethnic</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Generate button -->
+    <div class="generate-wrap">
+      <button class="generate-btn" id="gen-btn" onclick="handleGenerate()">
+        ✨ Generate Try-On
+      </button>
+      <p class="gen-note">🔒 Password protected &nbsp;·&nbsp; Powered by AI</p>
+    </div>
+
+    <!-- ═══════════════════════════════════
+         RESULT
+    ═══════════════════════════════════ -->
+    <div id="result-section">
+      <div class="result-card">
+        <div class="result-header">
+          <span style="font-size:22px">✨</span>
+          <span class="result-title">Your Try-On Result</span>
+        </div>
+        <img id="result-img" src="" alt="AI Try-On Result" />
+        <div class="result-actions">
+          <button class="result-btn result-btn-download" onclick="downloadResult()">⬇️ Download</button>
+          <button class="result-btn result-btn-again"    onclick="tryAgain()">🔄 Try Again</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer">AI Trial Room &nbsp;·&nbsp; Powered by AI</div>
+
+  </div><!-- /page -->
+
+
+  <!-- PASSWORD MODAL (bottom sheet) -->
+  <div class="modal-backdrop" id="pw-modal" onclick="handleBackdropClick(event)">
+    <div class="modal">
+      <div class="modal-handle"></div>
+      <div class="modal-icon">🔑</div>
+      <div class="modal-title">Enter Access Password</div>
+      <div class="modal-desc">Password protected to manage API usage.<br>Enter the password to generate.</div>
+      <div class="pw-input-wrap">
+        <input class="pw-input" type="password" id="pw-input" placeholder="Enter password"
+               autocomplete="off" onkeydown="if(event.key==='Enter') confirmPassword()" />
+        <button class="pw-toggle" id="pw-toggle" onclick="togglePwVisibility()" type="button">👁️</button>
+      </div>
+      <div class="pw-error" id="pw-error">❌ Incorrect password. Please try again.</div>
+      <button class="modal-confirm-btn" onclick="confirmPassword()">Unlock &amp; Generate ✨</button>
+      <button class="modal-cancel-btn"  onclick="closeModal()">Cancel</button>
+    </div>
+  </div>
+
+  <!-- LOADING -->
+  <div class="loading-overlay" id="loading">
+    <div class="spinner"></div>
+    <div class="loading-text">Generating your look…</div>
+    <div class="loading-sub">This may take 15–30 seconds</div>
+  </div>
+
+  <!-- TOAST -->
+  <div class="toast" id="toast"></div>
+
+
+  <script>
+    const state = {
+      gender:      'male',
+      garmentType: null,
+      personFile:  null,
+      garmentFile: null,
+    };
+
+    // Gender switch, swaps grid with slide animation
+    function setGender(g) {
+      if (state.gender === g) return;
+      state.gender      = g;
+      state.garmentType = null;
+
+      document.querySelectorAll('.gender-btn')
+        .forEach(b => b.classList.toggle('active', b.dataset.gender === g));
+      document.querySelectorAll('.garment-card')
+        .forEach(c => c.classList.remove('active'));
+
+      const show = document.getElementById('garments-' + g);
+      const hide = document.getElementById('garments-' + (g === 'male' ? 'female' : 'male'));
+      hide.style.display = 'none';
+      show.style.display = 'grid';
+      // re-trigger animation
+      show.style.animation = 'none';
+      requestAnimationFrame(() => { show.style.animation = ''; });
+    }
+
+    // Toggle garment selection
+    function selectGarment(card) {
+      if (card.classList.contains('active')) {
+        card.classList.remove('active');
+        state.garmentType = null;
+      } else {
+        document.querySelectorAll('.garment-card').forEach(c => c.classList.remove('active'));
+        card.classList.add('active');
+        state.garmentType = card.dataset.type;
+      }
+    }
+
+    // File inputs
+    function triggerUpload(id) { document.getElementById(id).click(); }
+
+    function handleFile(e, role) {
+      const file = e.target.files[0];
+      if (!file) return;
+      if (role === 'person')  { state.personFile  = file; showPreview('person-preview',  'person-card',  file); }
+      else                    { state.garmentFile = file; showPreview('garment-preview', 'garment-card', file); }
+      e.target.value = '';
+    }
+
+    function showPreview(imgId, cardId, file) {
+      const r = new FileReader();
+      r.onload = e => {
+        document.getElementById(imgId).src = e.target.result;
+        document.getElementById(cardId).classList.add('has-image');
+      };
+      r.readAsDataURL(file);
+    }
+
+    function clearImage(role) {
+      if (role === 'person') {
+        state.personFile = null;
+        document.getElementById('person-preview').src = '';
+        document.getElementById('person-card').classList.remove('has-image');
+      } else {
+        state.garmentFile = null;
+        document.getElementById('garment-preview').src = '';
+        document.getElementById('garment-card').classList.remove('has-image');
+      }
+    }
+
+    // Generate flow
+    function handleGenerate() {
+      if (!state.garmentFile) { showToast('Please upload a garment photo first.'); return; }
+      openModal();
+    }
+
+    // Modal
+    function openModal() {
+      document.getElementById('pw-input').value = '';
+      document.getElementById('pw-error').classList.remove('show');
+      document.getElementById('pw-modal').classList.add('open');
+      setTimeout(() => document.getElementById('pw-input').focus(), 320);
+    }
+    function closeModal() { document.getElementById('pw-modal').classList.remove('open'); }
+    function handleBackdropClick(e) { if (e.target.id === 'pw-modal') closeModal(); }
+
+    function togglePwVisibility() {
+      const inp = document.getElementById('pw-input');
+      inp.type  = inp.type === 'password' ? 'text' : 'password';
+      document.getElementById('pw-toggle').textContent = inp.type === 'password' ? '👁️' : '🙈';
+    }
+
+    function confirmPassword() {
+      const pw = document.getElementById('pw-input').value.trim();
+      if (!pw) { showPwError('⚠️ Please enter the password.'); return; }
+      closeModal();
+      submitGenerate(pw);
+    }
+    function showPwError(msg) {
+      const el = document.getElementById('pw-error');
+      el.textContent = msg; el.classList.add('show');
+    }
+
+    // API call
+    async function submitGenerate(password) {
+      document.getElementById('loading').classList.add('active');
+      document.getElementById('result-section').classList.remove('visible');
+      try {
+        const form = new FormData();
+        form.append('password',      password);
+        form.append('gender',        state.gender);
+        form.append('garment_type',  state.garmentType || 'garment');
+        form.append('garment_image', state.garmentFile);
+        if (state.personFile) form.append('person_image', state.personFile);
+
+        const res  = await fetch('/generate', { method: 'POST', body: form });
+        const data = await res.json();
+
+        if (!res.ok) {
+          showToast(res.status === 401 ? '❌ Incorrect password.' : (data.error || 'Generation failed.'));
+          return;
+        }
+        const img  = document.getElementById('result-img');
+        img.src    = data.image;
+        img.onload = () => {
+          document.getElementById('result-section').classList.add('visible');
+          document.getElementById('result-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        };
+      } catch { showToast('Network error. Check your connection.'); }
+      finally  { document.getElementById('loading').classList.remove('active'); }
+    }
+
+    function downloadResult() {
+      const a = document.createElement('a');
+      a.href = document.getElementById('result-img').src;
+      a.download = 'ai-tryon-result.png';
+      a.click();
+    }
+
+    function tryAgain() {
+      document.getElementById('result-section').classList.remove('visible');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    let _t;
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg; t.classList.add('show');
+      clearTimeout(_t); _t = setTimeout(() => t.classList.remove('show'), 3500);
+    }
+  </script>
+</body>
+</html>
